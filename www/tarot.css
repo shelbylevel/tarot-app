@@ -76,6 +76,22 @@ label.label,
   border-bottom: none !important;
 }
 
+/* Enable touch scrolling inside f7Sheet content on mobile.
+   f7Sheet sets inline overflow:hidden on .sheet-modal, so we cap the
+   height there and make the inner wrapper + card list the scrollers. */
+.sheet-modal {
+  overflow: hidden !important;
+  max-height: 85vh;
+}
+
+.sheet-modal-inner {
+  max-height: 85vh;
+}
+
+.sheet-modal-inner>.block {
+  margin: 0;
+}
+
 .card-header {
   color: var(--gold-soft);
   font-weight: 600;
@@ -104,7 +120,6 @@ label.label,
   flex-wrap: wrap;
   gap: 8px;
   padding: 4px 0 12px;
-  /* overflow-x: auto; */
   scrollbar-width: none;
 }
 
@@ -129,6 +144,23 @@ label.label,
   padding-bottom: 4px;
 }
 
+/* Deck picker button: wide chip that opens the deck sheet */
+.deck-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.deck-chip span {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
 /* Card-picker bottom sheets (f7Sheet) opened by the suit chips */
 .sheet-handle {
   width: 38px;
@@ -145,6 +177,9 @@ label.label,
   flex-direction: column;
   gap: 6px;
   padding-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .sheet-card-item {

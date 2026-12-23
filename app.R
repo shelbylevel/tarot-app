@@ -267,6 +267,13 @@ ui <- f7Page(
           nonce: Math.random()
         }, {priority: 'event'});
       });
+      $(document).on('click', '.deck-chip', function() {
+        var chip = $(this);
+        Shiny.setInputValue('deck_open', {
+          input: chip.data('input'),
+          nonce: Math.random()
+        }, {priority: 'event'});
+      });
       $(document).on('click', '.orient-chip', function() {
         var chip = $(this);
         chip.siblings('.orient-chip').removeClass('active');
@@ -296,11 +303,7 @@ ui <- f7Page(
           strong = TRUE,
           inset = TRUE,
           div(class = "section-title", "1. Spread Setup"),
-          f7Select(
-            "deck_name",
-            "Select a Deck",
-            choices = deck_choices
-          ),
+          uiOutput("deck_picker_ui"),
           f7Text(
             "spread_type",
             "Spread Type",
@@ -430,11 +433,7 @@ ui <- f7Page(
         f7Block(
           strong = TRUE,
           inset = TRUE,
-          f7Select(
-            "lookup_deck",
-            "Deck:",
-            choices = deck_choices
-          ),
+          uiOutput("lookup_deck_picker_ui"),
           div(
             class = "chip-row",
             `data-sheet` = "lookup_card_sheet",
@@ -480,10 +479,14 @@ ui <- f7Page(
     )
   ),
 
+  # swipeHandler via options: restrict swipe-to-close gestures to the
+  # .swipe-handler strip so touch scrolling works in the sheet content.
+  sheet_swipe_opts <- list(swipeHandler = ".swipe-handler"),
   f7Sheet(
     id = "spread_sheet",
     swipeToClose = TRUE,
     backdrop = TRUE,
+    options = sheet_swipe_opts,
     uiOutput("spread_detail_ui")
   ),
 
@@ -492,13 +495,22 @@ ui <- f7Page(
     id = "pick_card_sheet",
     swipeToClose = TRUE,
     backdrop = TRUE,
+    options = sheet_swipe_opts,
     uiOutput("pick_card_sheet_ui")
   ),
   f7Sheet(
     id = "lookup_card_sheet",
     swipeToClose = TRUE,
     backdrop = TRUE,
+    options = sheet_swipe_opts,
     uiOutput("lookup_card_sheet_ui")
+  ),
+  f7Sheet(
+    id = "deck_sheet",
+    swipeToClose = TRUE,
+    backdrop = TRUE,
+    options = sheet_swipe_opts,
+    uiOutput("deck_sheet_ui")
   )
 )
 
@@ -591,6 +603,83 @@ server <- function(input, output, session) {
   observeEvent(input$lookup_card, {
     updateF7Sheet(id = "lookup_card_sheet", session = session)
   })
+
+  # Deck pickers: chip-styled button opens a bottom sheet of decks,
+  # matching the card pickers opened by the suit chips.
+  deck_button <- function(inputId, selected) {
+    div(
+      class = "deck-chip tarot-chip",
+      `data-input` = inputId,
+      f7Icon("rectangle_stack"),
+      span(if (is.null(selected)) "Select a Deck" else selected),
+      f7Icon("chevron_down", style = "font-size: 11px; opacity: 0.6;")
+    )
+  }
+
+  output$deck_picker_ui <- renderUI({
+    deck_button("deck_name", input$deck_name)
+  })
+
+  output$lookup_deck_picker_ui <- renderUI({
+    deck_button("lookup_deck", input$lookup_deck)
+  })
+
+  # Remember which deck input the open sheet should write to
+  active_deck_input <- reactiveVal("deck_name")
+  observeEvent(input$deck_open, {
+    active_deck_input(input$deck_open$input)
+    updateF7Sheet(id = "deck_sheet", session = session)
+  })
+
+  output$deck_sheet_ui <- renderUI({
+    inputId <- active_deck_input()
+    selected <- input[[inputId]]
+    items <- lapply(deck_choices, function(deck) {
+      is_curr <- identical(selected, deck)
+      div(
+        class = paste("sheet-card-item", if (is_curr) "is-selected" else ""),
+        onclick = sprintf(
+          "Shiny.setInputValue('%s', '%s', {priority: 'event'})",
+          inputId,
+          gsub("'", "\\\\'", deck)
+        ),
+        span(deck),
+        if (is_curr) {
+          span(class = "check-mark", style = "color: var(--gold);", "✦")
+        }
+      )
+    })
+    div(
+      style = "padding: 12px 16px 20px;",
+      div(class = "sheet-handle"),
+      div(
+        style = "display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;",
+        h3(
+          class = "tarot-serif",
+          style = "margin: 0; font-size: 20px;",
+          "Select a Deck"
+        ),
+        span(style = "font-size: 12px; opacity: 0.6;", "Tap deck to select")
+      ),
+      div(class = "sheet-card-list", items)
+    )
+  })
+
+  # Close the deck sheet once a deck is chosen
+  observeEvent(
+    input$deck_name,
+    {
+      updateF7Sheet(id = "deck_sheet", session = session)
+    },
+    ignoreInit = TRUE
+  )
+  observeEvent(
+    input$lookup_deck,
+    {
+      updateF7Sheet(id = "deck_sheet", session = session)
+    },
+    ignoreInit = TRUE
+  )
 
   # Show the currently picked card since there is no select box label anymore
   output$pick_card_selected <- renderUI({

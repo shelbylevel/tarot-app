@@ -2,7 +2,7 @@
 "$schema" = "https://cdn.posit.co/publisher/schemas/posit-publishing-record-schema-v3.json"
 server_type = "connect_cloud"
 server_url = "https://connect.posit.cloud"
-client_version = "2.13.34"
+client_version = "2.13.35"
 created_at = "2026-11-19T23:38:48.154Z"
 type = "r-shiny"
 configuration_name = "tarot-app-H9L5"
@@ -10,8 +10,8 @@ id = "01a1f62d-8bf1-e3c2-976e-1c335e85d62f"
 dashboard_url = "https://connect.posit.cloud/shelbylevel/content/01a1f62d-8bf1-e3c2-976e-1c335e85d62f"
 direct_url = "https://01a1f62d-8bf1-e3c2-976e-1c335e85d62f.share.connect.posit.cloud"
 logs_url = "https://connect.posit.cloud/shelbylevel/content/01a1f62d-8bf1-e3c2-976e-1c335e85d62f/history"
-deployed_at = "2026-11-20T03:52:01.802Z"
-bundle_id = "01a1f714-fbb3-c619-47d1-33af9ba9f7e7"
+deployed_at = "2026-12-23T00:23:57.387Z"
+bundle_id = "01a2a048-58df-1b0f-2ce4-af5702cc64d4"
 files = [
     ".posit/publish/deployments/deployment-VMM7.toml",
     ".posit/publish/tarot-app-H9L5.toml",
